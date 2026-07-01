@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Senda - Gestión de Clientes</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-hover: #172554;
+            --danger: #b91c1c;
+            --danger-hover: #7f1d1d;
+            --success: #15803d;
+            --gray-bg: #f8fafc;
+            --border: #cbd5e1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            background-color: #f1f5f9;
+            color: #334155;
+        }
+
+        header {
+            background-color: #ffffff;
+            padding: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-nav {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .btn-nav:hover {
+            background-color: var(--primary-hover);
+        }
+
+        main {
+            padding: 25px;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            box-sizing: border-box;
+        }
+
+        .section {
+            display: none;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: var(--primary);
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        .btn-action {
+            background-color: var(--success);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background-color: var(--gray-bg);
+            color: #1e293b;
+        }
+
+        .btn-edit {
+            background-color: #eab308;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+
+        .btn-delete {
+            background-color: var(--danger);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .badge-delete {
+            background-color: #fca5a5;
+            color: #7f1d1d;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="nav-buttons">
+            <button class="btn-nav" onclick="showSection('clientes-sec')">👥 Clientes</button>
+            <button class="btn-nav" onclick="showSection('buscador-sec')">🔍 Buscador</button>
+            <button class="btn-nav" onclick="showSection('historial-sec')">📜 Historial</button>
+        </div>
+    </header>
+
+    <main>
+        <section id="clientes-sec" class="section active">
+            <h2>Registro de Clientes</h2>
+            <form id="client-form">
+                <input type="hidden" id="client-id">
+                <div class="form-group">
+                    <label for="name">Nombre Completo:</label>
+                    <input type="text" id="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Teléfono:</label>
+                    <input type="tel" id="phone" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Correo Electrónico:</label>
+                    <input type="email" id="email" required>
+                </div>
+                <button type="submit" id="btn-submit" class="btn-action">Guardar Cliente</button>
+                <button type="button" id="btn-cancel" class="btn-delete" style="display:none;">Cancelar Edición</button>
+            </form>
+
+            <h3>Lista de Clientes Activos</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Teléfono</th>
+                        <th>Correo</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="clients-table-body">
+                    <tr><td colspan="4" style="text-align:center;">Cargando clientes desde la nube...</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="buscador-sec" class="section">
+            <h2>Buscador General</h2>
+            <div class="form-group">
+                <input type="text" id="search-input" placeholder="Buscar por nombre, teléfono o correo...">
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Teléfono</th>
+                        <th>Correo</th>
+                    </tr>
+                </thead>
+                <tbody id="search-table-body">
+                    <tr><td colspan="3" style="text-align:center;">Escribe algo para buscar...</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="historial-sec" class="section">
+            <h2>Historial de Registros Eliminados</h2>
+            <p><small>Nota: Los registros aquí guardados no aparecerán en las búsquedas generales.</small></p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Teléfono</th>
+                        <th>Correo</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody id="history-table-body">
+                    <tr><td colspan="4" style="text-align:center;">Cargando historial...</td></tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics.js";
+        import { 
+            getFirestore, 
+            collection, 
+            addDoc, 
+            getDocs, 
+            doc, 
+            updateDoc, 
+            deleteDoc, 
+            onSnapshot 
+        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        // Configuración de tu aplicación Senda
+        const firebaseConfig = {
+            apiKey: "AIzaSyAenny2QbEpqZzbZrmbO2tfaGM0kwFQf_U",
+            authDomain: "senda-5d4e4.firebaseapp.com",
+            projectId: "senda-5d4e4",
+            storageBucket: "senda-5d4e4.firebasestorage.app",
+            messagingSenderId: "149356087615",
+            appId: "1:149356087615:web:be304129ab3df930db6b8a",
+            measurementId: "G-02HLVR21L0"
+        };
+
+        // Inicializar Firebase e infraestructura
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        const db = getFirestore(app);
+
+        // Variables locales de sincronización para uso rápido en frontend
+        let localClients = [];
+
+        // --- NAVEGACIÓN ---
+        window.showSection = function(sectionId) {
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            
+            if(sectionId === 'buscador-sec') {
+                document.getElementById('search-input').value = '';
+                searchClients();
+            }
+        };
+
+        // --- MANEJO DE BASE DE DATOS (FIRESTORE) ---
+
+        // Escucha en tiempo real de Clientes Activos
+        onSnapshot(collection(db, "clients"), (snapshot) => {
+            localClients = [];
+            const tbody = document.getElementById('clients-table-body');
+            tbody.innerHTML = '';
+
+            if(snapshot.empty) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">No hay clientes activos.</td></tr>`;
+                return;
+            }
+
+            snapshot.forEach((docSnap) => {
+                const client = { id: docSnap.id, ...docSnap.data() };
+                localClients.push(client);
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${client.name}</td>
+                        <td>${client.phone}</td>
+                        <td>${client.email}</td>
+                        <td>
+                            <button class="btn-edit" onclick="editClient('${client.id}')">Modificar</button>
+                            <button class="btn-delete" onclick="deleteClient('${client.id}')">Eliminar</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        });
+
+        // Escucha en tiempo real del Historial de Eliminados
+        onSnapshot(collection(db, "historyLog"), (snapshot) => {
+            const tbody = document.getElementById('history-table-body');
+            tbody.innerHTML = '';
+
+            if(snapshot.empty) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">El historial está vacío.</td></tr>`;
+                return;
+            }
+
+            snapshot.forEach((docSnap) => {
+                const data = docSnap.data();
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${data.name}</td>
+                        <td>${data.phone}</td>
+                        <td>${data.email}</td>
+                        <td><span class="badge-delete">Eliminado</span></td>
+                    </tr>
+                `;
+            });
+        });
+
+        // Guardar o Actualizar Datos
+        document.getElementById('client-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('client-id').value;
+            const name = document.getElementById('name').value;
+            const phone = document.getElementById('phone').value;
+            const email = document.getElementById('email').value;
+
+            try {
+                if (id) {
+                    // Actualizar en Firebase
+                    const clientRef = doc(db, "clients", id);
+                    await updateDoc(clientRef, { name, phone, email });
+                } else {
+                    // Agregar nuevo documento en Firebase
+                    await addDoc(collection(db, "clients"), { name, phone, email });
+                }
+                resetForm();
+            } catch (error) {
+                console.error("Error al guardar: ", error);
+            }
+        });
+
+        // Cargar datos al formulario para modificar
+        window.editClient = function(id) {
+            const client = localClients.find(c => c.id === id);
+            if(client) {
+                document.getElementById('client-id').value = client.id;
+                document.getElementById('name').value = client.name;
+                document.getElementById('phone').value = client.phone;
+                document.getElementById('email').value = client.email;
+                
+                document.getElementById('btn-submit').textContent = "Actualizar Cambios";
+                document.getElementById('btn-cancel').style.display = "inline-block";
+            }
+        };
+
+        // Eliminar de "clients" y mover permanentemente a "historyLog"
+        window.deleteClient = async function(id) {
+            const client = localClients.find(c => c.id === id);
+            if(client) {
+                try {
+                    // 1. Guardar en la colección de historial
+                    await addDoc(collection(db, "historyLog"), {
+                        name: client.name,
+                        phone: client.phone,
+                        email: client.email,
+                        deletedAt: new Date().toISOString()
+                    });
+
+                    // 2. Eliminar de la colección de clientes activos
+                    await deleteDoc(doc(db, "clients", id));
+                } catch (error) {
+                    console.error("Error al eliminar: ", error);
+                }
+            }
+        };
+
+        // Buscador reactivo local sobre la copia de seguridad en tiempo real
+        function searchClients() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const tbody = document.getElementById('search-table-body');
+            tbody.innerHTML = '';
+
+            if(!query) {
+                tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;">Escribe algo para buscar...</td></tr>`;
+                return;
+            }
+
+            const filtered = localClients.filter(c => 
+                c.name.toLowerCase().includes(query) || 
+                c.phone.toLowerCase().includes(query) || 
+                c.email.toLowerCase().includes(query)
+            );
+
+            if(filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;">No se encontraron coincidencias.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(c => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${c.name}</td>
+                        <td>${c.phone}</td>
+                        <td>${c.email}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Vincular el buscador al input de texto
+        document.getElementById('search-input').addEventListener('input', searchClients);
+
+        // Cancelar edición
+        function resetForm() {
+            document.getElementById('client-form').reset();
+            document.getElementById('client-id').value = '';
+            document.getElementById('btn-submit').textContent = "Guardar Cliente";
+            document.getElementById('btn-cancel').style.display = "none";
+        }
+        document.getElementById('btn-cancel').addEventListener('click', resetForm);
+
+    </script>
+</body>
+</html>
